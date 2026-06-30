@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>비품장 — 집안 비품 관리</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#F5F1E8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="비품장" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>
+@font-face {
+  font-family: 'Pretendard';
+  src: url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#F5F1E8;
+  --surface:#FFFFFF;
+  --surface-2:#FBF7EF;
+  --ink:#2A2722;
+  --ink-soft:#74695A;
+  --ink-faint:#A89C89;
+  --line:#E7DFCD;
+  --line-soft:#F0E9D9;
+  --clay:#BD5B2C;
+  --clay-soft:#F4E0CF;
+  --sage:#56745A;
+  --sage-soft:#E2EAE0;
+  --amber:#A97C2F;
+  --amber-soft:#F1E3C5;
+  --shadow: 0 1px 2px rgba(42,39,34,0.04), 0 8px 24px rgba(42,39,34,0.06);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 9px;
+}
+
+*{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0;
+  font-family:'Pretendard', -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(189,91,44,0.05), transparent 45%),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{ font-family:'Noto Serif KR', serif; }
+.mono{ font-family:'JetBrains Mono', monospace; }
+
+button{ font-family:inherit; border:0; background:none; cursor:pointer; }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+  outline:2px solid var(--clay); outline-offset:2px;
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+}
+
+/* ===== Shell ===== */
+.shell{ max-width:1180px; margin:0 auto; padding:28px 20px 80px; }
+
+.topbar{
+  display:flex; align-items:flex-end; justify-content:space-between;
+  gap:16px; margin-bottom:26px; flex-wrap:wrap;
+}
+.brand-eyebrow{
+  font-size:12px; letter-spacing:0.14em; color:var(--clay); font-weight:700;
+  text-transform:uppercase; margin:0 0 6px;
+}
+.brand-title{ font-size:30px; margin:0; font-weight:700; line-height:1.15; }
+.brand-sub{ font-size:13.5px; color:var(--ink-soft); margin:7px 0 0; }
+.today-chip{
+  font-size:12.5px; color:var(--ink-soft); background:var(--surface);
+  border:1px solid var(--line); padding:7px 13px; border-radius:999px;
+  white-space:nowrap;
+}
+.today-chip b{ color:var(--ink); font-weight:600; }
+
+/* ===== Stat strip ===== */
+.stat-strip{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px;
+}
+.stat-pill{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:15px 16px; box-shadow:var(--shadow);
+  display:flex; align-items:baseline; justify-content:space-between;
+}
+.stat-pill .label{ font-size:12.5px; color:var(--ink-soft); font-weight:600; }
+.stat-pill .value{ font-family:'JetBrains Mono',monospace; font-size:26px; font-weight:600; }
+.stat-pill.need .value{ color:var(--clay); }
+.stat-pill.ok .value{ color:var(--sage); }
+
+/* ===== Toolbar ===== */
+.toolbar{
+  display:flex; gap:10px; align-items:center; margin-bottom:18px; flex-wrap:wrap;
+}
+.tabs{
+  display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; flex:1; min-width:200px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{ display:none; }
+.tab{
+  flex:none; font-size:13px; font-weight:600; color:var(--ink-soft);
+  background:var(--surface-2); border:1px solid var(--line-soft);
+  padding:8px 14px; border-radius:999px; white-space:nowrap; transition:.15s;
+}
+.tab.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.tab .count{ opacity:.65; margin-left:4px; }
+
+.search-wrap{ position:relative; }
+.search-wrap input{
+  width:220px; height:38px; border:1px solid var(--line); border-radius:999px;
+  padding:0 16px; font-size:13.5px; background:var(--surface); color:var(--ink);
+}
+.add-btn{
+  height:38px; padding:0 18px; border-radius:999px; background:var(--clay); color:#fff;
+  font-weight:700; font-size:13.5px; display:inline-flex; align-items:center; gap:6px;
+  box-shadow:0 6px 16px rgba(189,91,44,0.28); flex:none;
+}
+.add-btn:hover{ background:#A7501F; }
+
+/* ===== Room groups ===== */
+.room-group{ margin-bottom:30px; }
+.room-head{
+  display:flex; align-items:baseline; gap:10px; margin-bottom:13px; padding-left:2px;
+}
+.room-head h3{ font-size:18px; margin:0; font-weight:700; }
+.room-head .room-count{ font-size:12.5px; color:var(--ink-faint); font-family:'JetBrains Mono',monospace; }
+.room-head::after{
+  content:''; flex:1; height:1px; background:var(--line);
+}
+
+.card-grid{
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:12px;
+}
+
+/* ===== Item card ===== */
+.item-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:16px; box-shadow:var(--shadow); position:relative; transition:.15s;
+}
+.item-card:hover{ transform:translateY(-1px); box-shadow:0 2px 4px rgba(42,39,34,0.05), 0 14px 28px rgba(42,39,34,0.09); }
+.item-card.urgent{ border-color:#E6BBA0; background:linear-gradient(180deg,#FDF7F2,var(--surface) 60%); }
+
+.item-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:3px; }
+.item-name{ font-size:16px; font-weight:700; margin:0; line-height:1.3; }
+.item-loc{ font-size:11.5px; color:var(--ink-faint); font-weight:600; }
+
+.icon-btn{
+  width:24px; height:24px; border-radius:7px; display:flex; align-items:center; justify-content:center;
+  color:var(--ink-faint); flex:none;
+}
+.icon-btn:hover{ background:var(--clay-soft); color:var(--clay); }
+
+.gauge-row{ margin:13px 0 11px; }
+.gauge-track{
+  height:7px; border-radius:99px; background:var(--line-soft); overflow:hidden; position:relative;
+}
+.gauge-fill{ height:100%; border-radius:99px; transition:width .3s ease; }
+.gauge-meta{
+  display:flex; justify-content:space-between; margin-top:7px; font-size:11.5px;
+  color:var(--ink-soft); font-family:'JetBrains Mono',monospace;
+}
+
+.item-bottom{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:13px; }
+
+.qty-control{
+  display:inline-flex; align-items:center; gap:2px; background:var(--surface-2);
+  border:1px solid var(--line-soft); border-radius:999px; padding:3px;
+}
+.qty-control button{
+  width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  color:var(--ink); font-weight:700; font-size:14px;
+}
+.qty-control button:hover{ background:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.1); }
+.qty-control span{
+  min-width:22px; text-align:center; font-weight:700; font-family:'JetBrains Mono',monospace; font-size:13px;
+}
+
+.status-pill{
+  font-size:11px; font-weight:700; padding:5px 10px; border-radius:999px; white-space:nowrap;
+}
+.status-pill.need{ background:var(--clay-soft); color:var(--clay); }
+.status-pill.soon{ background:var(--amber-soft); color:var(--amber); }
+.status-pill.ok{ background:var(--sage-soft); color:var(--sage); }
+
+/* ===== Empty states ===== */
+.empty-state{
+  text-align:center; padding:60px 20px; color:var(--ink-soft); background:var(--surface);
+  border:1px dashed var(--line); border-radius:var(--radius-lg);
+}
+.empty-state .glyph{ font-size:30px; margin-bottom:10px; }
+.empty-state h4{ margin:0 0 6px; font-size:15.5px; color:var(--ink); }
+.empty-state p{ margin:0; font-size:13px; }
+
+/* ===== Modal ===== */
+.overlay{
+  position:fixed; inset:0; background:rgba(42,39,34,0.45); backdrop-filter:blur(2px);
+  display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;
+  opacity:0; pointer-events:none; transition:opacity .18s ease;
+}
+.overlay.open{ opacity:1; pointer-events:auto; }
+.modal{
+  background:var(--surface); border-radius:var(--radius-lg); width:100%; max-width:440px;
+  padding:24px; box-shadow:0 30px 60px rgba(0,0,0,0.25); transform:translateY(8px) scale(.98);
+  transition:transform .18s ease; max-height:88vh; overflow-y:auto;
+}
+.overlay.open .modal{ transform:translateY(0) scale(1); }
+.modal h3{ margin:0 0 4px; font-size:19px; }
+.modal .modal-sub{ margin:0 0 18px; font-size:13px; color:var(--ink-soft); }
+
+.field{ margin-bottom:13px; }
+.field label{ display:block; font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:6px; }
+.field input{
+  width:100%; height:42px; border:1px solid var(--line); border-radius:var(--radius-sm);
+  padding:0 13px; font-size:14.5px; background:var(--surface-2); color:var(--ink);
+}
+.field input:focus{ background:#fff; border-color:var(--clay); }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.field .hint{ font-size:11px; color:var(--ink-faint); margin-top:5px; }
+
+.modal-actions{ display:flex; gap:8px; margin-top:18px; }
+.btn-secondary{
+  flex:1; height:44px; border-radius:var(--radius-sm); background:var(--surface-2);
+  color:var(--ink); font-weight:700; font-size:14px; border:1px solid var(--line);
+}
+.btn-primary{
+  flex:1.4; height:44px; border-radius:var(--radius-sm); background:var(--ink);
+  color:#fff; font-weight:700; font-size:14px;
+}
+.btn-primary:hover{ background:#000; }
+.btn-danger{ background:var(--clay); }
+.btn-danger:hover{ background:#A7501F; }
+
+.field-error{ color:var(--clay); font-size:12px; margin-top:5px; display:none; }
+.field.has-error input{ border-color:var(--clay); background:var(--clay-soft); }
+.field.has-error .field-error{ display:block; }
+
+.toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(10px);
+  background:var(--ink); color:#fff; padding:12px 20px; border-radius:999px; font-size:13.5px;
+  font-weight:600; box-shadow:0 10px 24px rgba(0,0,0,0.25); opacity:0; pointer-events:none;
+  transition:.2s ease; z-index:60;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+.skeleton{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:16px; height:128px;
+  background-image:linear-gradient(90deg, var(--surface-2) 0%, #fff 50%, var(--surface-2) 100%);
+  background-size:200% 100%; animation:shimmer 1.3s infinite;
+}
+@keyframes shimmer{ 0%{background-position:200% 0;} 100%{background-position:-200% 0;} }
+
+@media (max-width:640px){
+  .shell{ padding:18px 14px 70px; }
+  .brand-title{ font-size:25px; }
+  .stat-strip{ grid-template-columns:1fr; }
+  .toolbar{ flex-direction:column; align-items:stretch; }
+  .search-wrap input{ width:100%; }
+  .field-row{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <div class="topbar">
+    <div>
+      <p class="brand-eyebrow">household supply ledger</p>
+      <h1 class="brand-title serif">비품장</h1>
+      <p class="brand-sub">수량과 사용 주기를 기록하면, 다음 구매 시점을 미리 알려드려요.</p>
+    </div>
+    <div class="today-chip mono" id="todayChip">오늘 —</div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-pill"><span class="label">전체 비품</span><span class="value" id="statTotal">0</span></div>
+    <div class="stat-pill need"><span class="label">구매 필요</span><span class="value" id="statNeed">0</span></div>
+    <div class="stat-pill ok"><span class="label">정상 보유</span><span class="value" id="statOk">0</span></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs" id="roomTabs"></div>
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="비품명 검색" />
+    </div>
+    <button class="add-btn" id="openAddBtn">＋ 비품 추가</button>
+  </div>
+
+  <div id="content"></div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">비품 추가</h3>
+    <p class="modal-sub">언제, 얼마나 자주 쓰는지 적어두면 자동으로 계산해 드려요.</p>
+
+    <div class="field" id="f-name">
+      <label for="name">비품명</label>
+      <input id="name" type="text" placeholder="예: 샴푸" />
+      <div class="field-error">비품명을 입력해 주세요.</div>
+    </div>
+
+    <div class="field" id="f-location">
+      <label for="location">위치</label>
+      <input id="location" type="text" placeholder="예: 욕실, 주방, 세탁실" list="locationList" />
+      <datalist id="locationList"></datalist>
+      <div class="field-error">위치를 입력해 주세요.</div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" id="f-quantity">
+        <label for="quantity">현재 수량</label>
+        <input id="quantity" type="number" min="0" placeholder="2" />
+        <div class="field-error">0 이상으로 입력해 주세요.</div>
+      </div>
+      <div class="field" id="f-minQuantity">
+        <label for="minQuantity">부족 기준</label>
+        <input id="minQuantity" type="number" min="0" placeholder="1" />
+        <div class="field-error">0 이상으로 입력해 주세요.</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" id="f-purchaseDate">
+        <label for="purchaseDate">구매일자</label>
+        <input id="purchaseDate" type="date" />
+        <div class="field-error">날짜를 선택해 주세요.</div>
+      </div>
+      <div class="field" id="f-useDays">
+        <label for="useDays">예상 사용일수</label>
+        <input id="useDays" type="number" min="1" placeholder="30" />
+        <div class="field-error">1일 이상으로 입력해 주세요.</div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelBtn">취소</button>
+      <button class="btn-primary" id="saveBtn">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="overlay" id="deleteOverlay">
+  <div class="modal" style="max-width:340px" role="dialog" aria-modal="true">
+    <h3>비품 삭제</h3>
+    <p class="modal-sub" id="deleteText">이 비품을 삭제할까요? 되돌릴 수 없어요.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="deleteCancelBtn">취소</button>
+      <button class="btn-primary btn-danger" id="deleteConfirmBtn">삭제하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = 'items';
+
+let items = [];
+let activeRoom = '전체';
+let editingId = null;
+let pendingDeleteId = null;
+let loaded = false;
+
+/* ---------- storage (localStorage: works standalone as installed PWA) ---------- */
+async function loadItems(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    items = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    items = [];
+  }
+  loaded = true;
+  render();
+}
+async function saveItems(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }catch(e){
+    showToast('저장에 실패했어요. 다시 시도해 주세요.');
+  }
+}
+
+/* ---------- helpers ---------- */
+function uid(){ return 'i_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+
+function addDays(dateString, days){
+  const d = new Date(dateString + 'T00:00:00');
+  d.setDate(d.getDate() + Number(days));
+  return d;
+}
+function fmt(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function todayStart(){
+  const t = new Date(); t.setHours(0,0,0,0); return t;
+}
+
+function computeStatus(item){
+  const need = Number(item.quantity) <= Number(item.minQuantity);
+  if(need) return 'need';
+  const expected = addDays(item.purchaseDate, item.useDays);
+  const daysLeft = Math.ceil((expected - todayStart()) / 86400000);
+  if(daysLeft <= 5) return 'soon';
+  return 'ok';
+}
+function daysLeftOf(item){
+  const expected = addDays(item.purchaseDate, item.useDays);
+  return Math.ceil((expected - todayStart()) / 86400000);
+}
+function progressOf(item){
+  const start = new Date(item.purchaseDate + 'T00:00:00');
+  const total = Number(item.useDays);
+  const elapsed = (todayStart() - start) / 86400000;
+  return Math.min(1, Math.max(0, elapsed / total));
+}
+
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+/* ---------- modal ---------- */
+function openAddModal(){
+  editingId = null;
+  $('modalTitle').textContent = '비품 추가';
+  ['name','location','quantity','minQuantity','purchaseDate','useDays'].forEach(id=>{
+    $(id).value=''; $('f-'+id).classList.remove('has-error');
+  });
+  $('purchaseDate').value = fmt(new Date());
+  populateLocationList();
+  $('overlay').classList.add('open');
+  setTimeout(()=> $('name').focus(), 50);
+}
+function openEditModal(item){
+  editingId = item.id;
+  $('modalTitle').textContent = '비품 수정';
+  $('name').value = item.name;
+  $('location').value = item.location;
+  $('quantity').value = item.quantity;
+  $('minQuantity').value = item.minQuantity;
+  $('purchaseDate').value = item.purchaseDate;
+  $('useDays').value = item.useDays;
+  ['name','location','quantity','minQuantity','purchaseDate','useDays'].forEach(id=> $('f-'+id).classList.remove('has-error'));
+  populateLocationList();
+  $('overlay').classList.add('open');
+}
+function closeModal(){ $('overlay').classList.remove('open'); }
+
+function populateLocationList(){
+  const rooms = [...new Set(items.map(i=>i.location))];
+  $('locationList').innerHTML = rooms.map(r=>`<option value="${r}">`).join('');
+}
+
+function validateField(id, valid){
+  $('f-'+id).classList.toggle('has-error', !valid);
+  return valid;
+}
+
+async function handleSave(){
+  const name = $('name').value.trim();
+  const location = $('location').value.trim();
+  const quantity = $('quantity').value;
+  const minQuantity = $('minQuantity').value;
+  const purchaseDate = $('purchaseDate').value;
+  const useDays = $('useDays').value;
+
+  let ok = true;
+  ok = validateField('name', !!name) && ok;
+  ok = validateField('location', !!location) && ok;
+  ok = validateField('quantity', quantity !== '' && Number(quantity) >= 0) && ok;
+  ok = validateField('minQuantity', minQuantity !== '' && Number(minQuantity) >= 0) && ok;
+  ok = validateField('purchaseDate', !!purchaseDate) && ok;
+  ok = validateField('useDays', useDays !== '' && Number(useDays) > 0) && ok;
+  if(!ok) return;
+
+  if(editingId){
+    items = items.map(it => it.id === editingId
+      ? { ...it, name, location, quantity:Number(quantity), minQuantity:Number(minQuantity), purchaseDate, useDays:Number(useDays) }
+      : it);
+    showToast('비품 정보를 수정했어요.');
+  }else{
+    items.push({ id: uid(), name, location, quantity:Number(quantity), minQuantity:Number(minQuantity), purchaseDate, useDays:Number(useDays) });
+    showToast('비품을 추가했어요.');
+  }
+  await saveItems();
+  closeModal();
+  render();
+}
+
+function askDelete(item){
+  pendingDeleteId = item.id;
+  $('deleteText').textContent = `"${item.name}"을(를) 삭제할까요? 되돌릴 수 없어요.`;
+  $('deleteOverlay').classList.add('open');
+}
+async function confirmDelete(){
+  items = items.filter(i => i.id !== pendingDeleteId);
+  pendingDeleteId = null;
+  $('deleteOverlay').classList.remove('open');
+  await saveItems();
+  showToast('비품을 삭제했어요.');
+  render();
+}
+
+async function changeQty(id, delta){
+  items = items.map(it => it.id === id ? { ...it, quantity: Math.max(0, Number(it.quantity)+delta) } : it);
+  render();
+  await saveItems();
+}
+
+/* ---------- render ---------- */
+function filteredItems(){
+  const kw = $('searchInput').value.trim().toLowerCase();
+  return items.filter(it=>{
+    const roomMatch = activeRoom === '전체' || it.location === activeRoom;
+    const kwMatch = !kw || it.name.toLowerCase().includes(kw) || it.location.toLowerCase().includes(kw);
+    return roomMatch && kwMatch;
+  });
+}
+
+function renderTabs(){
+  const rooms = [...new Set(items.map(i=>i.location))];
+  const counts = { '전체': items.length };
+  rooms.forEach(r => counts[r] = items.filter(i=>i.location===r).length);
+  const all = ['전체', ...rooms];
+  if(!all.includes(activeRoom)) activeRoom = '전체';
+
+  $('roomTabs').innerHTML = all.map(r => `
+    <button class="tab ${r===activeRoom?'active':''}" data-room="${r}">
+      ${r}<span class="count">${counts[r]}</span>
+    </button>
+  `).join('');
+
+  $('roomTabs').querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ activeRoom = btn.dataset.room; render(); });
+  });
+}
+
+function statusLabel(s){
+  return s==='need' ? '구매 필요' : s==='soon' ? '곧 소진' : '정상';
+}
+function statusColor(s){
+  return s==='need' ? 'var(--clay)' : s==='soon' ? 'var(--amber)' : 'var(--sage)';
+}
+
+function renderStats(){
+  const need = items.filter(it=> computeStatus(it)==='need').length;
+  $('statTotal').textContent = items.length;
+  $('statNeed').textContent = need;
+  $('statOk').textContent = items.length - need;
+}
+
+function itemCardHTML(item){
+  const status = computeStatus(item);
+  const left = daysLeftOf(item);
+  const progress = Math.round(progressOf(item) * 100);
+  const leftLabel = status==='need' ? '재고 부족' : (left < 0 ? `${Math.abs(left)}일 지남` : `D-${left}`);
+
+  return `
+    <div class="item-card ${status==='need'?'urgent':''}" data-id="${item.id}">
+      <div class="item-top">
+        <div>
+          <p class="item-name">${escapeHtml(item.name)}</p>
+          <span class="item-loc">${escapeHtml(item.location)}</span>
+        </div>
+        <div style="display:flex;gap:2px;">
+          <button class="icon-btn edit-btn" title="수정" aria-label="수정">✎</button>
+          <button class="icon-btn del-btn" title="삭제" aria-label="삭제">✕</button>
+        </div>
+      </div>
+
+      <div class="gauge-row">
+        <div class="gauge-track">
+          <div class="gauge-fill" style="width:${progress}%; background:${statusColor(status)};"></div>
+        </div>
+        <div class="gauge-meta">
+          <span>${item.purchaseDate} 구매</span>
+          <span>${leftLabel}</span>
+        </div>
+      </div>
+
+      <div class="item-bottom">
+        <div class="qty-control">
+          <button class="qty-minus" aria-label="수량 감소">−</button>
+          <span>${item.quantity}</span>
+          <button class="qty-plus" aria-label="수량 증가">＋</button>
+        </div>
+        <span class="status-pill ${status}">${statusLabel(status)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderContent(){
+  const content = $('content');
+  const list = filteredItems();
+
+  if(!loaded){
+    content.innerHTML = `<div class="card-grid">${'<div class="skeleton"></div>'.repeat(6)}</div>`;
+    return;
+  }
+
+  if(items.length === 0){
+    content.innerHTML = `
+      <div class="empty-state">
+        <div class="glyph">🗂️</div>
+        <h4>아직 등록된 비품이 없어요</h4>
+        <p>오른쪽 위 '비품 추가' 버튼으로 첫 비품을 등록해 보세요.</p>
+      </div>`;
+    return;
+  }
+  if(list.length === 0){
+    content.innerHTML = `
+      <div class="empty-state">
+        <div class="glyph">🔍</div>
+        <h4>검색 결과가 없어요</h4>
+        <p>다른 검색어나 공간을 선택해 보세요.</p>
+      </div>`;
+    return;
+  }
+
+  if(activeRoom !== '전체'){
+    content.innerHTML = `<div class="card-grid">${list.map(itemCardHTML).join('')}</div>`;
+  }else{
+    const rooms = [...new Set(list.map(i=>i.location))];
+    content.innerHTML = rooms.map(room=>{
+      const roomItems = list.filter(i=>i.location===room);
+      return `
+        <div class="room-group">
+          <div class="room-head">
+            <h3 class="serif">${escapeHtml(room)}</h3>
+            <span class="room-count mono">${roomItems.length}개</span>
+          </div>
+          <div class="card-grid">${roomItems.map(itemCardHTML).join('')}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  content.querySelectorAll('.item-card').forEach(card=>{
+    const id = card.dataset.id;
+    const item = items.find(i=>i.id===id);
+    card.querySelector('.edit-btn').addEventListener('click', ()=> openEditModal(item));
+    card.querySelector('.del-btn').addEventListener('click', ()=> askDelete(item));
+    card.querySelector('.qty-minus').addEventListener('click', ()=> changeQty(id, -1));
+    card.querySelector('.qty-plus').addEventListener('click', ()=> changeQty(id, 1));
+  });
+}
+
+function render(){
+  renderStats();
+  renderTabs();
+  renderContent();
+}
+
+/* ---------- events ---------- */
+$('openAddBtn').addEventListener('click', openAddModal);
+$('cancelBtn').addEventListener('click', closeModal);
+$('saveBtn').addEventListener('click', handleSave);
+$('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeModal(); });
+$('deleteOverlay').addEventListener('click', (e)=>{ if(e.target.id==='deleteOverlay') $('deleteOverlay').classList.remove('open'); });
+$('deleteCancelBtn').addEventListener('click', ()=> $('deleteOverlay').classList.remove('open'));
+$('deleteConfirmBtn').addEventListener('click', confirmDelete);
+$('searchInput').addEventListener('input', render);
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){ closeModal(); $('deleteOverlay').classList.remove('open'); }
+});
+
+(function initTodayChip(){
+  const d = new Date();
+  const days = ['일','월','화','수','목','금','토'];
+  $('todayChip').innerHTML = `오늘 <b>${d.getMonth()+1}월 ${d.getDate()}일 (${days[d.getDay()]})</b>`;
+})();
+
+loadItems();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
